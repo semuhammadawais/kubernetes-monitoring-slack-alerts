@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: slack-test-alert
+  namespace: observability
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: slack-test
+      rules:
+        - alert: SlackNotificationTest
+          expr: vector(1)
+          for: 1m
+          labels:
+            severity: info
+          annotations:
+            summary: "Slack integration test successful"
+            description: "Prometheus and Alertmanager successfully generated a test notification."

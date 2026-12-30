@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: slack-alerts
+  namespace: observability
+  labels:
+    release: prometheus
+spec:
+  route:
+    receiver: slack-notifications
+    groupBy:
+      - alertname
+      - namespace
+    groupWait: 10s
+    groupInterval: 5m
+    repeatInterval: 4h
+  receivers:
+    - name: slack-notifications
+      slackConfigs:
+        - apiURL:
+            name: slack-webhook
+            key: slack-webhook-url
+          channel: "#k8s-alerts"
+          sendResolved: true
+          title: '{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}'
+          text: '{{ range .Alerts }}*Alert:* {{ .Annotations.summary }}\n*Description:* {{ .Annotations.description }}\n*Severity:* {{ .Labels.severity }}\n{{ end }}'
